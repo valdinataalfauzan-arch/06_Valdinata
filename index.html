@@ -1,1 +1,488 @@
-bla
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squad Legends ⚽</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0f;
+    color: #e0e0ff;
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding: 1.5rem;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #00f0ff;
+    text-shadow: 0 0 10px #00f0ff, 0 0 30px #00f0ff88;
+    margin-bottom: 0.4rem;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #7a7aaa;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  /* === MENU === */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+  nav button {
+    background: transparent;
+    border: 1px solid #00f0ff55;
+    color: #a0a0cc;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  nav button:hover, nav button.active {
+    background: #00f0ff15;
+    border-color: #00f0ff;
+    color: #00f0ff;
+    text-shadow: 0 0 8px #00f0ffaa;
+    box-shadow: 0 0 12px #00f0ff30;
+  }
+
+  /* === SECTION TITLES === */
+  .section-title {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #b040ff;
+    text-shadow: 0 0 8px #b040ffaa;
+    margin-bottom: 1rem;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #b040ff33;
+    display: none;
+  }
+  .section-title.visible { display: block; }
+
+  /* === CARD GRID === */
+  #view-cards { display: none; }
+  #view-cards.visible {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .player-card {
+    background: #12121e;
+    border: 1px solid #00f0ff30;
+    border-radius: 14px;
+    padding: 1.1rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .player-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #00f0ff18 0%, transparent 70%);
+  }
+  .player-card:hover {
+    transform: translateY(-4px);
+    border-color: #00f0ff88;
+    box-shadow: 0 4px 24px #00f0ff25;
+  }
+  .player-card .number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #00f0ff22;
+    position: absolute;
+    top: 6px; right: 12px;
+    line-height: 1;
+  }
+  .player-card .pos {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #b040ff;
+    margin-bottom: 6px;
+  }
+  .player-card .name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e8e8ff;
+  }
+  .player-card .club {
+    font-size: 0.75rem;
+    color: #7070aa;
+    margin-top: 4px;
+  }
+  .player-card .stats {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+  }
+  .player-card .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .player-card .stat-val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffcc00;
+    text-shadow: 0 0 6px #ffcc0066;
+  }
+  .player-card .stat-lbl {
+    font-size: 0.6rem;
+    color: #5555aa;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* === LIST === */
+  #view-list { display: none; }
+  #view-list.visible { display: flex; flex-direction: column; gap: 8px; }
+  .list-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    background: #12121e;
+    border: 1px solid #b040ff20;
+    border-radius: 10px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+  .list-item:hover { border-color: #b040ff88; box-shadow: 0 0 10px #b040ff15; }
+  .list-rank {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #b040ff;
+    text-shadow: 0 0 6px #b040ffaa;
+  }
+  .list-name { font-size: 0.9rem; font-weight: 600; color: #d8d8ff; }
+  .list-club { font-size: 0.72rem; color: #5555aa; margin-top: 1px; }
+  .list-pos {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #00f0ff;
+    background: #00f0ff15;
+    border: 1px solid #00f0ff30;
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  .list-rating {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffcc00;
+    text-shadow: 0 0 5px #ffcc0055;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* === TABLE === */
+  #view-table { display: none; }
+  #view-table.visible { display: block; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead tr {
+    background: #1a1a2e;
+    border-bottom: 1px solid #00f0ff33;
+  }
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    color: #00f0ff;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+  }
+  tbody tr {
+    border-bottom: 1px solid #ffffff08;
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: #00f0ff08; }
+  tbody td { padding: 9px 14px; color: #c0c0dd; }
+  .td-num { color: #b040ff; font-weight: 700; }
+  .td-name { font-weight: 600; color: #e0e0ff; }
+  .td-rating { color: #ffcc00; font-weight: 700; }
+  .td-goals { color: #00ff99; }
+
+  /* === ARRAY VIEW === */
+  #view-array { display: none; }
+  #view-array.visible { display: block; }
+  .array-box {
+    background: #0e0e1a;
+    border: 1px solid #b040ff40;
+    border-radius: 12px;
+    padding: 1.2rem;
+  }
+  .array-label {
+    font-size: 0.65rem;
+    color: #b040ff;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .array-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .array-item {
+    background: #17172a;
+    border: 1px solid #00f0ff28;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: #a0a0cc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .array-item:hover {
+    border-color: #00f0ff88;
+    color: #00f0ff;
+    text-shadow: 0 0 6px #00f0ff88;
+    background: #00f0ff0a;
+  }
+  .array-idx {
+    font-size: 0.6rem;
+    color: #4444aa;
+    font-family: monospace;
+  }
+  .code-block {
+    background: #0c0c18;
+    border: 1px solid #ffffff0a;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    color: #8080bb;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  .code-k { color: #b040ff; }
+  .code-s { color: #00f0ff; }
+  .code-n { color: #ffcc00; }
+  .code-b { color: #00ff99; }
+
+  .footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 0.65rem;
+    color: #333360;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<h1>⚽ Squad Legends</h1>
+<p class="subtitle">9 pemain bola dunia — DRY · Reuse · Modular · Scalable</p>
+
+<nav id="menu"></nav>
+
+<div id="app"></div>
+
+<p class="footer">Rendered with DRY principle — 1 data source → 4 views</p>
+
+<script>
+  // =============================================
+  // DATA ARRAY — satu sumber data (DRY Principle)
+  // =============================================
+  const players = [
+    { id:1, name:"Lionel Messi",      club:"Inter Miami",  pos:"ST",  rating:93, goals:850, assists:370, country:"ARG" },
+    { id:2, name:"Cristiano Ronaldo", club:"Al Nassr",     pos:"ST",  rating:91, goals:900, assists:250, country:"POR" },
+    { id:3, name:"Kylian Mbappé",     club:"Real Madrid",  pos:"LW",  rating:92, goals:420, assists:180, country:"FRA" },
+    { id:4, name:"Erling Haaland",    club:"Man City",     pos:"ST",  rating:91, goals:280, assists:70,  country:"NOR" },
+    { id:5, name:"Vinicius Jr",       club:"Real Madrid",  pos:"LW",  rating:90, goals:200, assists:160, country:"BRA" },
+    { id:6, name:"Jude Bellingham",   club:"Real Madrid",  pos:"CAM", rating:89, goals:140, assists:100, country:"ENG" },
+    { id:7, name:"Pedri",             club:"Barcelona",    pos:"CM",  rating:88, goals:60,  assists:80,  country:"ESP" },
+    { id:8, name:"Lamine Yamal",      club:"Barcelona",    pos:"RW",  rating:87, goals:40,  assists:55,  country:"ESP" },
+    { id:9, name:"Bukayo Saka",       club:"Arsenal",      pos:"RW",  rating:87, goals:120, assists:110, country:"ENG" },
+  ];
+
+  // =============================================
+  // MENU — modular, reusable list of views
+  // =============================================
+  const views = ["cards", "list", "table", "array"];
+  const labels = { cards:"🃏 Cards", list:"📋 List", table:"📊 Table", array:"{ } Array" };
+
+  let current = "cards";
+
+  function renderMenu() {
+    const nav = document.getElementById("menu");
+    nav.innerHTML = views.map(v =>
+      `<button onclick="switchView('${v}')" id="btn-${v}" class="${v === current ? 'active' : ''}">${labels[v]}</button>`
+    ).join("");
+  }
+
+  function switchView(v) {
+    current = v;
+    renderMenu();
+    renderApp();
+  }
+
+  function renderApp() {
+    const app = document.getElementById("app");
+    if      (current === "cards") app.innerHTML = renderCards();
+    else if (current === "list")  app.innerHTML = renderList();
+    else if (current === "table") app.innerHTML = renderTable();
+    else if (current === "array") app.innerHTML = renderArray();
+  }
+
+  // =============================================
+  // VIEW: CARDS — reusable card component
+  // =============================================
+  function renderCards() {
+    return `
+      <div class="section-title visible">Card Grid — ${players.length} Pemain</div>
+      <div id="view-cards" class="visible">
+        ${players.map(p => cardComponent(p)).join("")}
+      </div>`;
+  }
+
+  function cardComponent(p) {
+    return `
+      <div class="player-card">
+        <div class="number">${p.id}</div>
+        <div class="pos">${p.pos} · ${p.country}</div>
+        <div class="name">${p.name}</div>
+        <div class="club">${p.club}</div>
+        <div class="stats">
+          <div class="stat"><span class="stat-val">${p.rating}</span><span class="stat-lbl">OVR</span></div>
+          <div class="stat"><span class="stat-val">${p.goals}</span><span class="stat-lbl">Goals</span></div>
+          <div class="stat"><span class="stat-val">${p.assists}</span><span class="stat-lbl">Ast</span></div>
+        </div>
+      </div>`;
+  }
+
+  // =============================================
+  // VIEW: LIST — reusable list item component
+  // =============================================
+  function renderList() {
+    return `
+      <div class="section-title visible">Player List — sorted by rating</div>
+      <div id="view-list" class="visible">
+        ${[...players].sort((a, b) => b.rating - a.rating).map((p, i) => listItemComponent(p, i)).join("")}
+      </div>`;
+  }
+
+  function listItemComponent(p, i) {
+    return `
+      <div class="list-item">
+        <div class="list-rank">#${i + 1}</div>
+        <div>
+          <div class="list-name">${p.name}</div>
+          <div class="list-club">${p.club} · ${p.country}</div>
+        </div>
+        <div class="list-pos">${p.pos}</div>
+        <div class="list-rating">${p.rating}</div>
+      </div>`;
+  }
+
+  // =============================================
+  // VIEW: TABLE — render data sebagai tabel HTML
+  // =============================================
+  function renderTable() {
+    return `
+      <div class="section-title visible">Data Table — semua statistik</div>
+      <div id="view-table" class="visible">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Nama</th><th>Klub</th><th>Pos</th>
+              <th>OVR</th><th>Goals</th><th>Assist</th><th>Negara</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${players.map(p => tableRowComponent(p)).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function tableRowComponent(p) {
+    return `
+      <tr>
+        <td class="td-num">${p.id}</td>
+        <td class="td-name">${p.name}</td>
+        <td>${p.club}</td>
+        <td><span class="list-pos">${p.pos}</span></td>
+        <td class="td-rating">${p.rating}</td>
+        <td class="td-goals">${p.goals}</td>
+        <td>${p.assists}</td>
+        <td>${p.country}</td>
+      </tr>`;
+  }
+
+  // =============================================
+  // VIEW: ARRAY — tampilkan struktur data mentah
+  // =============================================
+  function renderArray() {
+    const snippet = `<span class="code-k">const</span> <span class="code-b">players</span> = [
+  <span class="code-k">{</span> <span class="code-s">id</span>: <span class="code-n">1</span>, <span class="code-s">name</span>: <span class="code-n">"Lionel Messi"</span>, <span class="code-s">pos</span>: <span class="code-n">"ST"</span>, <span class="code-s">rating</span>: <span class="code-n">93</span> <span class="code-k">}</span>,
+  <span class="code-k">{</span> <span class="code-s">id</span>: <span class="code-n">2</span>, <span class="code-s">name</span>: <span class="code-n">"Cristiano Ronaldo"</span>, <span class="code-s">pos</span>: <span class="code-n">"ST"</span>, <span class="code-s">rating</span>: <span class="code-n">91</span> <span class="code-k">}</span>,
+  <span class="code-k">{</span> <span class="code-s">id</span>: <span class="code-n">3</span>, <span class="code-s">name</span>: <span class="code-n">"Kylian Mbappé"</span>, <span class="code-s">pos</span>: <span class="code-n">"LW"</span>, <span class="code-s">rating</span>: <span class="code-n">92</span> <span class="code-k">}</span>,
+  <span style="color:#4444aa">... 6 data lainnya ...</span>
+<span class="code-k">]</span>
+
+<span style="color:#5555bb">// DRY: 1 array → render ke semua view</span>
+<span class="code-k">function</span> <span class="code-b">renderCards</span>() {
+  <span class="code-k">return</span> players.<span class="code-b">map</span>(p => cardComponent(p)).<span class="code-b">join</span>(<span class="code-n">""</span>)
+}
+<span class="code-k">function</span> <span class="code-b">renderList</span>() {
+  <span class="code-k">return</span> players.<span class="code-b">map</span>(p => listItemComponent(p)).<span class="code-b">join</span>(<span class="code-n">""</span>)
+}`;
+
+    return `
+      <div class="section-title visible">Array — sumber data tunggal</div>
+      <div id="view-array" class="visible">
+        <div class="array-box">
+          <div class="array-label">players[ ] — 9 objects</div>
+          <div class="array-grid">
+            ${players.map((p, i) => `
+              <div class="array-item">
+                <span class="array-idx">[${i}]</span>
+                <span>${p.name}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="code-block">${snippet}</div>
+        </div>
+      </div>`;
+  }
+
+  // =============================================
+  // INIT — jalankan render pertama kali
+  // =============================================
+  renderMenu();
+  renderApp();
+</script>
+</body>
+</html>
